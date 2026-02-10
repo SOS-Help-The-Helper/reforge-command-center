@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reforge — Product Discovery Validation Report</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { font-family: 'Inter', sans-serif; }
+body { background: #0F0F1A; color: #E2E8F0; }
+.card { background: #1A1A2E; border: 1px solid rgba(107,78,255,0.15); border-radius: 16px; }
+.card-glow { box-shadow: 0 0 40px rgba(107,78,255,0.08); }
+.nav-btn { transition: all 0.2s; }
+.nav-btn.active { background: #6B4EFF; color: white; }
+.nav-btn:not(.active):hover { background: rgba(107,78,255,0.15); }
+.section { display: none; }
+.section.active { display: block; }
+.badge-green { background: rgba(34,197,94,0.15); color: #22c55e; }
+.badge-yellow { background: rgba(234,179,8,0.15); color: #eab308; }
+.badge-red { background: rgba(239,68,68,0.15); color: #ef4444; }
+.progress-bar { background: rgba(107,78,255,0.2); border-radius: 999px; overflow: hidden; }
+.progress-fill { background: linear-gradient(90deg, #6B4EFF, #9B7FFF); border-radius: 999px; height: 100%; transition: width 0.8s ease; }
+canvas { max-height: 260px; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Header -->
+<header class="border-b border-white/5 px-4 sm:px-8 py-5">
+<div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+<div>
+<h1 class="text-xl sm:text-2xl font-bold text-white">Reforge <span class="text-[#6B4EFF]">Product Discovery</span> Validation</h1>
+<p class="text-sm text-slate-400 mt-1">24 Discovery Calls · Jan 7 – Jan 30, 2026</p>
+</div>
+<div class="flex items-center gap-2 text-xs">
+<span class="inline-block w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+<span class="text-slate-400">22 unique companies · 24 calls analyzed</span>
+</div>
+</div>
+</header>
+
+<!-- Navigation -->
+<nav class="sticky top-0 z-50 bg-[#0F0F1A]/95 backdrop-blur border-b border-white/5 px-4 sm:px-8 py-3">
+<div class="max-w-7xl mx-auto flex gap-2 overflow-x-auto pb-1">
+<button onclick="showSection('overview')" class="nav-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Data Overview</button>
+<button onclick="showSection('validation')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Product Validation</button>
+<button onclick="showSection('positioning')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Positioning Resonance</button>
+<button onclick="showSection('companies')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Company Details</button>
+<button onclick="showSection('friction')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Friction Points</button>
+</div>
+</nav>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-8 py-8">
+
+<!-- ============ SECTION: DATA OVERVIEW ============ -->
+<div id="overview" class="section active space-y-8">
+<!-- Top Stats -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="card card-glow p-5 text-center">
+<div class="text-3xl font-bold text-white">24</div>
+<div class="text-sm text-slate-400 mt-1">Discovery Calls</div>
+</div>
+<div class="card card-glow p-5 text-center">
+<div class="text-3xl font-bold text-white">22</div>
+<div class="text-sm text-slate-400 mt-1">Unique Companies</div>
+</div>
+<div class="card card-glow p-5 text-center">
+<div class="text-3xl font-bold text-[#22c55e]">63%</div>
+<div class="text-sm text-slate-400 mt-1">VP+ / Director Level</div>
+</div>
+<div class="card card-glow p-5 text-center">
+<div class="text-3xl font-bold text-[#6B4EFF]">63%</div>
+<div class="text-sm text-slate-400 mt-1">Evaluation Ready</div>
+</div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid md:grid-cols-2 gap-6">
+<div class="card card-glow p-6">
+<h3 class="text-lg font-semibold text-white mb-4">Company Size Distribution</h3>
+<canvas id="sizeChart"></canvas>
+</div>
+<div class="card card-glow p-6">
+<h3 class="text-lg font-semibold text-white mb-4">Industry Breakdown</h3>
+<canvas id="industryChart"></canvas>
+</div>
+</div>
+<div class="grid md:grid-cols-2 gap-6">
+<div class="card card-glow p-6">
+<h3 class="text-lg font-semibold text-white mb-4">Buyer Persona / Title</h3>
+<canvas id="titleChart"></canvas>
+</div>
+<div class="card card-glow p-6">
+<h3 class="text-lg font-semibold text-white mb-4">Seniority Level</h3>
+<canvas id="seniorityChart"></canvas>
+</div>
+</div>
+
+<!-- Key Insight -->
+<div class="card p-6 border-l-4 border-[#6B4EFF]">
+<h3 class="font-semibold text-white mb-2">📊 Key Insight</h3>
+<p class="text-slate-300 text-sm leading-relaxed">The discovery sample skews heavily toward <strong class="text-white">senior product leaders</strong> (63% VP+/Director) at <strong class="text-white">mid-market and enterprise</strong> companies (58% are 200+ employees). B2B SaaS dominates the industry mix at 42%, with FinTech as a strong secondary segment. This buyer profile aligns well with Reforge's target ICP.</p>
+</div>
+</div>
+
+<!-- ============ SECTION: PRODUCT VALIDATION ============ -->
+<div id="validation" class="section space-y-8">
+<div class="grid sm:grid-cols-2 gap-6">
+<!-- Insights -->
+<div class="card card-glow p-6">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-semibold text-white">Insights</h3>
+<span class="badge-green text-xs font-semibold px-3 py-1 rounded-full">🟢 STRONG</span>
+</div>
+<div class="space-y-3 text-sm">
+<div><span class="text-slate-400">Pitched in</span> <span class="text-white font-semibold">90%</span> <span class="text-slate-400">of calls</span></div>
+<div class="progress-bar h-2"><div class="progress-fill" style="width:90%"></div></div>
+<div><span class="text-slate-400">Engagement rate</span> <span class="text-white font-semibold">83%</span></div>
+<div class="progress-bar h-2"><div class="progress-fill" style="width:83%"></div></div>
+</div>
+</div>
+<!-- Research -->
+<div class="card card-glow p-6">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-semibold text-white">Research</h3>
+<span class="badge-green text-xs font-semibold px-3 py-1 rounded-full">🟢 STRONG</span>
+</div>
+<div class="space-y-3 text-sm">
+<div><span class="text-slate-400">Pitched in</span> <span class="text-white font-semibold">90%</span> <span class="text-slate-400">of calls</span></div>
+<div class="progress-bar h-2"><div class="progress-fill" style="width:90%"></div></div>
+<div><span class="text-slate-400">Engagement rate</span> <span class="text-white font-semibold">73%</span></div>
+<div class="progress-bar h-2"><div class="progress-fill" style="width:73%"></div></div>
+</div>
+</div>
+<!-- Build -->
+<div class="card card-glow p-6">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-semibold text-white">Build</h3>
+<span class="badge-yellow text-xs font-semibold px-3 py-1 rounded-full">🟡 SOLID</span>
+</div>
+<div class="space-y-3 text-sm">
+<div><span class="text-slate-400">Pitched in</span> <span class="text-white font-semibold">87%</span> <span class="text-slate-400">of calls</span></div>
+<div class="progress-bar h-2"><div class="progress-fill" style="width:87%"></div></div>
+<div><span class="text-slate-400">Engagement rate</span> <span class="text-white font-semibold">70%</span></div>
+<div class="progress-bar h-2"><div class="progress-fill" style="width:70%"></div></div>
+</div>
+</div>
+<!-- Integrated Suite -->
+<div class="card card-glow p-6">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-semibold text-white">Integrated Suite</h3>
+<span class="badge-yellow text-xs font-semibold px-3 py-1 rounded-full">🟡 DESIRED BUT UNTESTED</span>
+</div>
+<div class="space-y-3 text-sm">
+<div><span class="text-slate-400">Pitched in</span> <span class="text-white font-semibold">80%</span> <span class="text-slate-400">of calls</span></div>
+<div class="progress-bar h-2"><div class="progress-fill" style="width:80%"></div></div>
+<div><span class="text-slate-400">Engagement rate</span> <span class="text-white font-semibold">50%</span></div>
+<div class="progress-bar h-2"><div class="progress-fill" style="width:50%"></div></div>
+</div>
+</div>
+</div>
+
+<!-- Evaluation Readiness -->
+<div class="card card-glow p-6">
+<h3 class="text-lg font-semibold text-white mb-4">Evaluation Readiness</h3>
+<div class="grid grid-cols-3 gap-4 text-center">
+<div>
+<div class="text-3xl font-bold text-green-400">15</div>
+<div class="text-sm text-slate-400 mt-1">Ready (63%)</div>
+</div>
+<div>
+<div class="text-3xl font-bold text-yellow-400">6</div>
+<div class="text-sm text-slate-400 mt-1">Maybe (25%)</div>
+</div>
+<div>
+<div class="text-3xl font-bold text-red-400">3</div>
+<div class="text-sm text-slate-400 mt-1">Not Ready (13%)</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ============ SECTION: POSITIONING ============ -->
+<div id="positioning" class="section space-y-8">
+<!-- Frameworks -->
+<div class="card card-glow p-6">
+<h3 class="text-lg font-semibold text-white mb-6">Positioning Framework Resonance</h3>
+<div class="space-y-6">
+<div>
+<div class="flex justify-between text-sm mb-2">
+<span class="text-white font-medium">"Discovery Deficit"</span>
+<span class="text-slate-400">Used 17/24 calls · <span class="text-green-400 font-semibold">82% resonance</span></span>
+</div>
+<div class="progress-bar h-3"><div class="progress-fill" style="width:82%"></div></div>
+</div>
+<div>
+<div class="flex justify-between text-sm mb-2">
+<span class="text-white font-medium">"Product Debt"</span>
+<span class="text-slate-400">Used 8/24 calls · <span class="text-green-400 font-semibold">100% resonance</span></span>
+</div>
+<div class="progress-bar h-3"><div class="progress-fill" style="width:100%"></div></div>
+</div>
+</div>
+</div>
+
+<!-- What Resonates -->
+<div class="card card-glow p-6">
+<h3 class="text-lg font-semibold text-white mb-4">🎯 Top Resonating Messages</h3>
+<div class="space-y-4">
+<div class="flex items-center gap-4">
+<div class="text-2xl font-bold text-[#6B4EFF] w-16 text-right">83%</div>
+<div class="flex-1">
+<div class="text-white text-sm font-medium">"Feedback scattered across 7 tools — we unify it"</div>
+<div class="progress-bar h-1.5 mt-2"><div class="progress-fill" style="width:83%"></div></div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-2xl font-bold text-[#6B4EFF] w-16 text-right">73%</div>
+<div class="flex-1">
+<div class="text-white text-sm font-medium">"AI execution is fast, but discovery is still manual"</div>
+<div class="progress-bar h-1.5 mt-2"><div class="progress-fill" style="width:73%"></div></div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-2xl font-bold text-[#6B4EFF] w-16 text-right">60%</div>
+<div class="flex-1">
+<div class="text-white text-sm font-medium">"People give more honest feedback to an AI"</div>
+<div class="progress-bar h-1.5 mt-2"><div class="progress-fill" style="width:60%"></div></div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-2xl font-bold text-[#6B4EFF] w-16 text-right">50%</div>
+<div class="flex-1">
+<div class="text-white text-sm font-medium">"One click from insight to prototype"</div>
+<div class="progress-bar h-1.5 mt-2"><div class="progress-fill" style="width:50%"></div></div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-2xl font-bold text-[#6B4EFF] w-16 text-right">40%</div>
+<div class="flex-1">
+<div class="text-white text-sm font-medium">"$50/month to start collecting AI interviews"</div>
+<div class="progress-bar h-1.5 mt-2"><div class="progress-fill" style="width:40%"></div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ============ SECTION: COMPANIES ============ -->
+<div id="companies" class="section space-y-6">
+<div class="card card-glow overflow-hidden">
+<div class="p-6 pb-3">
+<h3 class="text-lg font-semibold text-white">Discovery Call Companies</h3>
+<p class="text-sm text-slate-400 mt-1">22 companies across 24 calls</p>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-sm">
+<thead>
+<tr class="border-t border-white/5 text-left text-slate-400">
+<th class="px-6 py-3 font-medium">Company</th>
+<th class="px-6 py-3 font-medium">Size</th>
+<th class="px-6 py-3 font-medium">Industry</th>
+<th class="px-6 py-3 font-medium">Buyer Title</th>
+</tr>
+</thead>
+<tbody id="companyTable"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- ============ SECTION: FRICTION ============ -->
+<div id="friction" class="section space-y-8">
+<div class="card p-6 border-l-4 border-yellow-500">
+<h3 class="font-semibold text-white mb-2">⚡ Context</h3>
+<p class="text-slate-300 text-sm leading-relaxed">Reps are juggling a high volume of discovery calls, managing active pilots, and providing ongoing customer support. These friction points represent areas where simplifying the product experience would help the team move faster — not gaps in effort.</p>
+</div>
+
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+<div class="card card-glow p-5">
+<div class="text-2xl mb-3">🔀</div>
+<h4 class="text-white font-semibold text-sm">Build vs Lovable/Replit</h4>
+<p class="text-slate-400 text-xs mt-2">Prospects frequently confuse Build's positioning with no-code competitors. Clearer differentiation needed.</p>
+</div>
+<div class="card card-glow p-5">
+<div class="text-2xl mb-3">💰</div>
+<h4 class="text-white font-semibold text-sm">Price Chasm</h4>
+<p class="text-slate-400 text-xs mt-2">$50/mo Research → $15K/yr Insights creates a steep jump. Prospects stall at the gap.</p>
+</div>
+<div class="card card-glow p-5">
+<div class="text-2xl mb-3">🧩</div>
+<h4 class="text-white font-semibold text-sm">Three Products, Fragmented Experience</h4>
+<p class="text-slate-400 text-xs mt-2">Two logins, three pricing models. Adds complexity reps have to navigate on every call.</p>
+</div>
+<div class="card card-glow p-5">
+<div class="text-2xl mb-3">🔒</div>
+<h4 class="text-white font-semibold text-sm">No SOC 2 Compliance</h4>
+<p class="text-slate-400 text-xs mt-2">Enterprise buyers ask for it. Without it, deals stall at security review — extra work for everyone.</p>
+</div>
+<div class="card card-glow p-5">
+<div class="text-2xl mb-3">🔌</div>
+<h4 class="text-white font-semibold text-sm">Missing Integrations</h4>
+<p class="text-slate-400 text-xs mt-2">Confluence, ClickUp, and Google Meet are frequently requested. Would reduce friction in onboarding conversations.</p>
+</div>
+</div>
+</div>
+
+</main>
+
+<footer class="border-t border-white/5 px-8 py-6 text-center text-xs text-slate-500">
+Reforge Product Discovery Validation · 24 Gong Calls · Jan 7–30, 2026
+</footer>
+
+<script>
+const purple = '#6B4EFF';
+const colors = ['#6B4EFF','#9B7FFF','#22c55e','#eab308','#ef4444','#3b82f6','#f97316'];
+const chartFont = { family: 'Inter', size: 12, weight: '500' };
+Chart.defaults.color = '#94a3b8';
+Chart.defaults.font = chartFont;
+
+function donut(id, labels, data) {
+  new Chart(document.getElementById(id), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data, backgroundColor: colors.slice(0, data.length), borderWidth: 0 }] },
+    options: { cutout: '60%', plugins: { legend: { position: 'right', labels: { padding: 12, usePointStyle: true, pointStyle: 'circle' } } }, responsive: true, maintainAspectRatio: true }
+  });
+}
+
+donut('sizeChart', ['Enterprise (500+)','Mid-Market (201-500)','SMB (51-200)','Startup (<50)'], [8,6,7,3]);
+donut('industryChart', ['B2B SaaS','FinTech','Enterprise Software','Consumer Health','Media/Entertainment','Other'], [10,4,3,2,2,3]);
+donut('titleChart', ['Product Leaders (VP/Dir)','Product Managers','C-Suite','Design/Research','Operations/CX'], [12,5,3,2,2]);
+donut('seniorityChart', ['VP+ / Director','Manager / IC Lead','IC / Analyst'], [15,6,3]);
+
+// Company table
+const companies = [
+  ['DreamHost','201-500','Web Hosting / B2B SaaS','VP of Products'],
+  ['Ecovadis','500+','Sustainability / Enterprise SaaS','—'],
+  ['Console','Startup','B2B SaaS / Dev Tools','Product Leader'],
+  ['Maestro','51-200','Enterprise SaaS / BI','CEO + VP Product'],
+  ['Brigit','201-500','FinTech / Consumer Finance','Designer / Researcher'],
+  ['EvenUp','201-500','LegalTech','Senior Product Analyst'],
+  ['Caterina Technologies','Startup','FinTech / Securities Data','CPO'],
+  ['Noom','500+','Consumer Health / Wellness','Chief Strategy Officer'],
+  ['Celigo','500+','Enterprise Software / Integration','Group PM'],
+  ['Halo','201-500','Software','VP of Product Management'],
+  ['Neo Financial','500+','FinTech / Banking','—'],
+  ['Liven / Skelar','51-200','Mobile Apps','—'],
+  ['Skelar','51-200','Mobile Apps / Tech','PM'],
+  ['Zeffy','51-200','Non-profit Tech / FinTech','Head of Product'],
+  ['Opus 2','201-500','LegalTech','Principal PM'],
+  ['Tie / MeetTie','51-200','Consumer / Social','COO + Senior PM'],
+  ['Arist','51-200','EdTech / Learning','PM'],
+  ['Assembly','51-200','HR Tech / Employee Engagement','—'],
+  ['Datadrew AI','Startup','AI / Data','Co-founder / CGO'],
+  ['Keyloop','500+','Automotive Tech','—'],
+  ['Yazio','51-200','Consumer Health / Fitness','Product Ops Lead'],
+  ['Paramount / Skydance','500+','Media / Entertainment','Design Director + SVP Design']
+];
+
+const tbody = document.getElementById('companyTable');
+companies.forEach(([name,size,industry,title]) => {
+  const sizeColor = size === '500+' ? 'text-green-400' : size === '201-500' ? 'text-blue-400' : size === '51-200' ? 'text-yellow-400' : 'text-slate-400';
+  tbody.innerHTML += `<tr class="border-t border-white/5 hover:bg-white/[0.02]">
+    <td class="px-6 py-3 text-white font-medium">${name}</td>
+    <td class="px-6 py-3 ${sizeColor}">${size}</td>
+    <td class="px-6 py-3">${industry}</td>
+    <td class="px-6 py-3">${title}</td>
+  </tr>`;
+});
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
